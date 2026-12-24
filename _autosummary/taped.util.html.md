@@ -220,7 +220,7 @@ For example, to change the type to be list:
 [(0,), (1,), (2,), (3,), (4,), (5,)]
 ```
 
-### taped.util.subtype_for_sample_width(sample_width, , unsigned=True)
+### taped.util.subtype_for_sample_width(sample_width, `*`, unsigned=True)
 
 The `soundfile` subtype matching the format PyAudio *captures* at this width.
 

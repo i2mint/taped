@@ -2,7 +2,6 @@
 
 > Python's serene audio accessor
 
-
 ## Pages in this subsection
 
 - [taped](taped.html.md): Simple audio acquisition

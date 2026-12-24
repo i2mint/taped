@@ -231,3 +231,10 @@ slice(3, 9, 3)
 >>> positive_slice_version(slice(2, -2), 7)
 slice(2, 5, None)
 ```
+
+What is further back than the first item starts at the first item, as for a list:
+
+```pycon
+>>> positive_slice_version(slice(-10, None), 7)
+slice(0, None, None)
+```
