@@ -225,9 +225,23 @@ class LiveWf(WfChunks):
         return len(self.source_buffer._buffer) * self.chk_size
 
     def __getitem__(self, item):
+        """A list of samples, counted from the oldest one in the buffer.
+
+        Negative entries count back from the newest sample there is now, as for a list:
+        ``wf[-1]`` is the (one-item) list of the newest, ``wf[-n:]`` the last ``n``, or
+        all of them when there are fewer. Asking for samples that are yet to come
+        waits for them.
+        """
+        n_samples = self.available_samples_in_buffer
         if not isinstance(item, slice):
+            if item < -n_samples:
+                raise IndexError(f"{item}: there are only {n_samples} samples so far")
+            item = item + n_samples if item < 0 else item
             item = slice(item, item + 1)  # to emulate usual list[i] interface
-        item = positive_slice_version(item, self.available_samples_in_buffer)
+        elif item.stop is None and item.start is not None and item.start < 0:
+            # up to now: a live stream has no other end to wait for
+            item = slice(item.start, n_samples, item.step)
+        item = positive_slice_version(item, n_samples)
         return list(islice(self, item.start, item.stop, item.step))
 
 
@@ -240,12 +254,16 @@ def positive_slice_version(slice_, sliced_obj_len):
     slice(3, 9, 3)
     >>> positive_slice_version(slice(2, -2), 7)
     slice(2, 5, None)
+
+    What is further back than the first item starts at the first item, as for a list:
+
+    >>> positive_slice_version(slice(-10, None), 7)
+    slice(0, None, None)
     """
 
     def positivize(x):
         if x is not None and x < 0:
-            x += sliced_obj_len
+            x = max(0, x + sliced_obj_len)
         return x
-        # return x if x is None or x > 0 else 0
 
     return slice(positivize(slice_.start), positivize(slice_.stop), slice_.step)
